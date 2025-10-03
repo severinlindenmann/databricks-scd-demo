@@ -1,0 +1,6 @@
+resources:
+  schemas:
+    ldp_scd2_demo:
+      name: ${var.schema_name}
+      catalog_name: ${var.catalog_name}
+      comment: "Destination schema for SCD2"

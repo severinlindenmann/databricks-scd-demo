@@ -1,0 +1,7 @@
+variables:
+  catalog_name:
+    description: Catalog name for Unity Catalog
+    default: demo
+  schema_name:
+    description: Schema name for Unity Catalog
+    default: ldp_scd2_demo

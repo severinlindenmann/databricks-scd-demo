@@ -1,0 +1,16 @@
+resources:
+  pipelines:
+    simulate_scd2_bronze2gold:
+      name: SIMULATE SCD2 BRONZE2GOLD
+      serverless: true
+      libraries:
+        - glob:
+            include: ../notebooks/transformations/**
+      catalog: ${var.catalog_name}
+      channel: CURRENT
+      development: false
+      schema: ${var.schema_name}
+      root_path: ../notebooks
+      configuration:
+        catalog_name: ${var.catalog_name}
+        schema_name: ${bundle.target}_${workspace.current_user.short_name}_${var.schema_name}
