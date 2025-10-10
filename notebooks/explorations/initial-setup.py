@@ -160,3 +160,8 @@ spark.sql(f"""
     
     ORDER BY table_name, customer_id
 """).show()
+
+# COMMAND ----------
+
+spark.sql(f"DROP TABLE IF EXISTS {catalog_schema}.customers")
+spark.sql(f"DROP TABLE IF EXISTS {catalog_schema}.addresses")

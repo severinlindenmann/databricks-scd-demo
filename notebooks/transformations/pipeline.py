@@ -74,15 +74,3 @@ def gold_customer_joined():
         )
     )
 
-# Apply SCD2 to the joined gold table
-dlt.create_streaming_table(name="gold_dim_customer")
-
-dlt.apply_changes(
-    target="gold_dim_customer",
-    source="gold_customer_joined",
-    keys=["customer_id"],
-    sequence_by="update_ts",
-    stored_as_scd_type="2"
-)
-
-

@@ -50,16 +50,59 @@ Implement a complete medallion architecture pipeline that:
 databricks bundle deploy
 ```
 
-### 2. Initial Setup
-- Navigate to `explorations/initial-setup` notebook
-- Run the **first cell** to set up the environment
+### 2. Workflow Execution Steps
 
-### 3. First Pipeline Execution
-- Execute the pipeline once to establish initial data structures
+Follow this sequence to properly test the SCD2 historization:
 
-### 4. Simulate Day 2
-- Return to `explorations/initial-setup` notebook
-- Run the **second cell** (Day 2) to Simulate a Scenario
+1. **DAY 1 Setup**: Run the first cell of `initial-setup` notebook
+2. **Full Refresh Pipeline**: Execute the pipeline with full refresh
+3. **Run Gold SCD2 Notebook**: Execute `gold-delta-with-scd2` notebook
+4. **DAY 2 Setup**: Run the second cell of `initial-setup` notebook
+5. **Incremental Pipeline Run**: Execute the pipeline again
+6. **Run Gold SCD2 Notebook Again**: Execute `gold-delta-with-scd2` notebook
+7. **Repeat**: Continue the pattern for additional days as needed
 
-### 5. Simulate Day 2
-- Execute the pipeline again
+## Known Issues & Limitations
+
+### Current Problems
+
+1. **Gold-Delta-With-SCD2 Not Integrated**
+   - The `gold-delta-with-scd2` notebook is not integrated into the LDP
+   - Must be run separately as its own job
+   - Requires manual orchestration outside the pipeline
+
+2. **Pipeline Frequency Constraint**
+   - The pipeline must run exactly **once per day** for Gold Delta with SCD2 to work properly
+   - Multiple runs per day or skipped days will cause issues
+
+3. **Execution Order Dependencies**
+   - Strict execution order required: **Bronze → Silver → Gold**
+   - Issues occur when:
+     - A day is skipped
+     - Data is delayed
+     - A full refresh is needed
+   - No built-in mechanism to handle out-of-order execution
+
+## Project Goals
+
+### Demo Objective
+
+The `gold-delta-with-scd2` notebook demonstrates the desired end result: **an SCD2-enabled gold dimension table**.
+
+**Desired Features:**
+- SCD2 historization on gold dimension
+- Surrogate key implementation (approach TBD for this demo)
+- Same functionality as fact tables, or alternatively
+- Consider "snapshots" as a viable alternative to SCD2
+
+### Customer Requirements
+
+**Business Context:**
+- Dashboard uses gold dimension and fact tables
+- **Time-travel capability** required
+- Users must be able to view the exact state of reporting from any point in the past
+  - Examples: 1 week ago, 1 year ago
+- **Retention period**: 2 years minimum
+
+**Use Case:**
+Enable historical reporting that accurately reflects how the data and relationships appeared at any given point in time, supporting audit requirements and trend analysis
